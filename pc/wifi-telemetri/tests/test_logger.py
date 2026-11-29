@@ -79,6 +79,28 @@ def test_seq_gap_and_reboot_detection(store):
         assert "ESP32 YENIDEN BASLADI" in f.read()
 
 
+def test_identical_lines_after_source_reboot_are_not_dropped(store):
+    # Tezgâh: değerler sabit, ts yuvarlak → yeni açılışın seq 5 satırı önceki
+    # açılışınkiyle harfi harfine aynı. Eskiden "tekrar" diye atılıyordu.
+    for s in range(0, 10):
+        store.append(tel(s, ts=1000 * (s // 5)))
+    store.append(tel(0, ts=7))                     # yeniden başladı (farklı ts)
+    for s in range(1, 10):
+        assert store.append(tel(s, ts=1000 * (s // 5))) is not None, s
+    assert store.stats["dup"] == 0
+    assert store.stats["esp_reboot"] == 1
+    assert store.stats["lines"] == 20
+
+
+def test_late_duplicate_of_old_line_does_not_reset_dedup(store):
+    for s in range(0, 5):
+        store.append(tel(s))
+    assert store.append(tel(2)) is None            # geç gelen tekrar
+    assert store.stats["esp_reboot"] == 0
+    assert store.append(tel(3)) is None            # pencere hâlâ dolu
+    assert store.stats["dup"] == 2
+
+
 def test_since_returns_only_newer_rows_with_limit(store):
     for i in range(10):
         store.append(tel(i))

@@ -72,7 +72,14 @@ class LogStore:
 
     Tekrar koruması: aynı TEL satırı (seq+ts içerdiği için benzersizdir)
     son `dedup_window` satır içinde görüldüyse ikinci kez yazılmaz
-    (MQTT yeniden gönderimi / iki kaynağın çakışması)."""
+    (MQTT yeniden gönderimi / iki kaynağın çakışması).
+
+    Kaynak (AKS/ESP32) yeniden başlayınca (seq geri gider) tekrar penceresi
+    temizlenir: tezgâhta değerler sabit ve ts yuvarlak olduğundan yeni
+    açılışın satırları önceki açılışınkilerle harfi harfine aynı olabilir;
+    temizlenmezse bunlar yanlışlıkla "tekrar" sayılıp atılırdı. Yeniden
+    başlama yalnız penceredeki bir satırın tekrarı OLMAYAN satırla anlaşılır
+    (geç gelen eski bir tekrar pencereyi silmesin)."""
 
     def __init__(self, out_dir: str, max_mem: int = 200_000, dedup_window: int = 2000,
                  fsync_every_sec: float = 2.0):
@@ -135,20 +142,23 @@ class LogStore:
             if line in self._recent_set:
                 self.stats["dup"] += 1
                 return None
-            if len(self._recent) == self._recent.maxlen:
-                self._recent_set.discard(self._recent[0])
-            self._recent.append(line)
-            self._recent_set.add(line)
-
             seq = tel_seq(line)
             if seq is not None and self._last_seq is not None:
                 if seq < self._last_seq:
                     self.stats["esp_reboot"] += 1
                     reboot_msg = f"ESP32 YENIDEN BASLADI (seq {self._last_seq} -> {seq})"
+                    # Önceki açılışın satırları yeni açılışınkileri
+                    # "tekrar" diye engellemesin (bkz. sınıf yorumu).
+                    self._recent.clear()
+                    self._recent_set.clear()
                 elif seq > self._last_seq + 1:
                     self.stats["seq_gap"] += seq - self._last_seq - 1
             if seq is not None:
                 self._last_seq = seq
+            if len(self._recent) == self._recent.maxlen:
+                self._recent_set.discard(self._recent[0])
+            self._recent.append(line)
+            self._recent_set.add(line)
 
             no = self._next_no
             self._next_no += 1
