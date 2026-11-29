@@ -9,7 +9,7 @@ test/pit içindir ve jüri kaydının (TUFAN-monitor, LoRa→UKS, 9.2.f) yerini
 ## Zincir
 
 ```
-ESP32 ──(telefon hotspot'u)──> İnternet ──MQTT/TLS──> HiveMQ Cloud
+ESP32 ──(telefon hotspot'u)──> İnternet ──MQTT/TLS──> EMQX Cloud
                                                           │
    logger.py  <───────── abone olur (tufan/aks/tel) ──────┘
      ├─ logs/wifi_YYYYMMDD_HHMMSS.csv     kalıcı kayıt (her satır anında diske)
@@ -22,7 +22,7 @@ ESP32 ──(telefon hotspot'u)──> İnternet ──MQTT/TLS──> HiveMQ Cl
           └─ /logs/<dosya>     log indirme
 ```
 
-Neden logger var: HiveMQ veriyi yalnız **iletir, saklamaz**; tarayıcı
+Neden logger var: broker (EMQX) veriyi yalnız **iletir, saklamaz**; tarayıcı
 sayfası da yalnız açıkken gelenleri görür. Logger, arayüzlerden bağımsız
 olarak her satırı diske yazar; arayüzler (sayfa, TUFAN-monitor) veriyi
 logger'dan çeker.
@@ -34,7 +34,7 @@ pip install -r requirements.txt          # paho-mqtt (+ testler için pytest)
 cp logger_ayarlar.example.json logger_ayarlar.json   # git'e GİRMEZ
 ```
 
-`logger_ayarlar.json` içine HiveMQ cluster adresini (`broker`, `wss://` veya
+`logger_ayarlar.json` içine EMQX deployment adresini (`broker`, `wss://` veya
 `mqtts://` öneki OLMADAN), kullanıcı adını ve konu kökünü yazın. Şifreyi
 dosyaya yazmak yerine ortam değişkeniyle verebilirsiniz:
 `TUFAN_MQTT_PASSWORD=... python logger.py`.
@@ -77,7 +77,7 @@ ve olay günlüğüne yazılır.
 | Mod | Ne zaman |
 |---|---|
 | **PC Logger** (varsayılan) | Logger çalışıyorken — kayıtlı geçmiş + canlı |
-| **MQTT** | Logger yokken doğrudan HiveMQ'ya WebSocket ile (`wss://<cluster>:8884/mqtt`); `index.html` dosyasını çift tıklayıp açmak yeterli |
+| **MQTT** | Logger yokken doğrudan EMQX'e WebSocket ile (`wss://<adres>:8084/mqtt`); `index.html` dosyasını çift tıklayıp açmak yeterli |
 | **Doğrudan ESP32** | PC de aynı hotspot'tayken ESP32'nin `/telemetry.csv` uç noktasından |
 
 Gösterilenler: hız (`spd_x10/10`), paket gerilimi (`packV/10`), akım

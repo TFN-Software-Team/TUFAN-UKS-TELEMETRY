@@ -75,12 +75,12 @@ pre#raw { font: 12px/1.45 var(--mono); margin: 0; max-height: 220px; overflow: a
       <label>Kaynak
         <select id="mode">
           <option value="logger">PC Logger (kayıtlı veri — logger.py)</option>
-          <option value="mqtt">MQTT (HiveMQ Cloud — farklı ağdan)</option>
+          <option value="mqtt">MQTT (EMQX Cloud — farklı ağdan)</option>
           <option value="direct">Doğrudan ESP32 (aynı hotspot)</option>
         </select>
       </label>
       <label class="mqttOnly">WSS adresi
-        <input id="wssUrl" placeholder="wss://xxxxxxxx.s1.eu.hivemq.cloud:8884/mqtt">
+        <input id="wssUrl" placeholder="wss://xxxxxxxx.ala.eu-central-1.emqxsl.com:8084/mqtt">
       </label>
       <label class="mqttOnly">Kullanıcı adı
         <input id="user" autocomplete="username">

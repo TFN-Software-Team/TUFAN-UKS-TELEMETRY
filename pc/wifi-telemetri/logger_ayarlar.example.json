@@ -1,6 +1,6 @@
 {
   "source": "mqtt",
-  "broker": "xxxxxxxx.s1.eu.hivemq.cloud",
+  "broker": "xxxxxxxx.ala.eu-central-1.emqxsl.com",
   "mqtt_port": 8883,
   "tls": true,
   "user": "tufan-pc",

@@ -2,7 +2,7 @@
 """TUFAN Wi-Fi telemetri LOGGER'ı (TEST yolu).
 
 Zincir:
-    ESP32 (AKS veya S3 test kartı) ──MQTT/TLS──> HiveMQ Cloud ──> BU SERVİS
+    ESP32 (AKS veya S3 test kartı) ──MQTT/TLS──> EMQX Cloud ──> BU SERVİS
                                    └─HTTP (aynı ağ)────────────────┘
     BU SERVİS ──> logs/wifi_*.csv   (KALICI kayıt, her satır anında diske)
               └─> http://<pc>:8080  (kayıtlı verinin web adresi)
@@ -13,7 +13,7 @@ Zincir:
                     /api/logs         log dosyaları listesi
                     /logs/<dosya>     log dosyası indirme
 
-Neden ayrı bir servis: HiveMQ veriyi yalnız İLETİR, saklamaz; tarayıcı
+Neden ayrı bir servis: broker (EMQX) veriyi yalnız İLETİR, saklamaz; tarayıcı
 sayfası da yalnız açıkken gelenleri görür. Kayıt, tarayıcıdan ve
 arayüzlerden bağımsız olarak burada tutulur.
 
@@ -225,7 +225,7 @@ class SourceState:
 
 
 class MqttSource:
-    """HiveMQ Cloud (veya herhangi bir broker) <base>/tel ve <base>/status
+    """EMQX Cloud (veya herhangi bir MQTT broker) <base>/tel ve <base>/status
     konularına abone olur. paho kendi thread'inde çalışır, kopunca kendisi
     yeniden bağlanır."""
 
@@ -444,7 +444,7 @@ class ThreadingHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
 # ---------------------------------------------------------------------------
 DEFAULTS = {
     "source": "mqtt",           # "mqtt" | "esp"
-    "broker": "",               # örn. xxxxxxxx.s1.eu.hivemq.cloud
+    "broker": "",               # örn. xxxxxxxx.ala.eu-central-1.emqxsl.com
     "mqtt_port": 8883,
     "tls": True,
     "user": "",
